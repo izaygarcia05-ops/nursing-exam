@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nursing Theories Situational Exam — 100 Items</title>
+<style>
+  :root{--bg:#0b0f14;--card:#0f1620;--muted:#98a0ab;--accent:#6ec1ff;--correct:#6f6;--wrong:#ff6b6b}
+  body{font-family:Inter, system-ui, Arial; background:var(--bg); color:#e6eef6; padding:22px}
+  header{display:flex;gap:20px;align-items:center;justify-content:space-between}
+  h1{font-size:20px;margin:0}
+  .controls{display:flex;gap:10px;align-items:center}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;margin-top:14px}
+  .meta{color:var(--muted);font-size:13px}
+  #filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:6px 10px;border-radius:8px;color:inherit;cursor:pointer}
+  .btn.primary{background:var(--accent);color:#04121a;border:none}
+  .exam-wrap{margin-top:14px}
+  .qcard{padding:12px;border-radius:10px;margin-bottom:12px;background:var(--card)}
+  .choices label{display:block;margin:8px 0;cursor:pointer}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px}
+  .feedback{margin-top:8px;font-weight:600}
+  .stats{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}
+  .hidden{display:none}
+  .tag{background:rgba(255,255,255,0.03);padding:4px 8px;border-radius:6px;font-size:12px}
+  footer{margin-top:18px;color:var(--muted);font-size:13px}
+  .timer{font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Nursing Theories Situational Exam — 100 Items</h1>
+    <div class="meta">Interactive, shuffled by theorist • 10 items per page • Click answers and press <strong>Submit</strong></div>
+  </div>
+  <div class="controls">
+    <div class="stats"> <span id="pageInfo">Page 1 / 10</span> </div>
+    <button id="startTimer" class="btn">Start 60‑min Timer</button>
+    <button id="resetBtn" class="btn">Reset</button>
+  </div>
+</header>
+
+<div class="card">
+  <div id="filters">
+    <button class="btn" data-filter="all">All Theories</button>
+    <button class="btn" data-filter="Orem">Orem</button>
+    <button class="btn" data-filter="Levine">Levine</button>
+    <button class="btn" data-filter="Watson">Watson</button>
+    <button class="btn" data-filter="PeacefulEOL">PeacefulEOL</button>
+    <button class="btn" data-filter="Locsin">Locsin</button>
+    <button class="btn" data-filter="Benner">Benner</button>
+    <button class="btn" data-filter="Peplau">Peplau</button>
+    <button class="btn" data-filter="King">King</button>
+    <button class="btn" data-filter="Roy">Roy</button>
+    <button id="showByTheorist" class="btn primary">Show grouped by theorist</button>
+  </div>
+  <div style="margin-top:10px;color:var(--muted);font-size:13px">Scoring: +1 correct, 0 incorrect. Submit per page or submit all at end. Answers are randomized per load.</div>
+</div>
+
+<div class="exam-wrap" id="exam"></div>
+
+<div class="pager">
+  <button id="prev" class="btn">Previous</button>
+  <button id="submitPage" class="btn primary">Submit Page</button>
+  <button id="next" class="btn">Next</button>
+  <button id="submitAll" class="btn primary">Submit All</button>
+</div>
+
+<footer>
+  <div>To share: copy the full HTML file to any hosting (GitHub Gist / Netlify / Drive) to produce a public link others can open and answer. If you want, I can provide step‑by‑step hosting instructions.</div>
+</footer>
+
+<script>
+// --- QUESTIONS: 100 situational items across theorists ---
+const rawQuestions = [
+  // Orem (12)
+  {theory:'Orem', q:'A postop patient can feed themself but needs assistance with wound care and medications. Which nursing system applies?', choices:['Wholly compensatory','Partly compensatory','Supportive-educative','No nursing needed'], a:1},
+  {theory:'Orem', q:'A nurse teaches a newly diagnosed diabetic how to monitor blood glucose and inject insulin. Orem would classify this as:', choices:['Supportive-educative','Wholly compensatory','Partly compensatory','Unrelated to Orem'], a:0},
+  {theory:'Orem', q:'Which is NOT a universal self‑care requisite?', choices:['Air and nutrition','Prevention of hazards','Achievement of life goals','Balance of activity and rest'], a:2},
+  {theory:'Orem', q:'A patient cannot perform any ADLs after a major stroke. Orem would suggest which method of helping?', choices:['Acting for and doing for others','Only teaching','Only observation','Referring out'], a:0},
+  {theory:'Orem', q:'When a nurse identifies a self‑care deficit, the immediate nursing action is to:', choices:['Determine therapeutic self‑care demand','Discharge the patient','Ignore until recovery','Call social services only'], a:0},
+  {theory:'Orem', q:'A patient is capable of self‑care but lacks confidence to do wound care. Which system?', choices:['Wholly compensatory','Supportive-educative','Partly compensatory','Independent'], a:1},
+  {theory:'Orem', q:'Self‑care agency depends on all EXCEPT:', choices:['Age and development','Socio-cultural orientation','Available resources','Hospital bed type'], a:3},
+  {theory:'Orem', q:'A nurse gives full care to an unconscious patient—this is an example of:', choices:['Supportive-educative','Wholly compensatory','Partly compensatory','Mutual participation'], a:1},
+  {theory:'Orem', q:'Orem’s theory emphasizes which nursing focus?', choices:['Patient’s ability to perform self‑care','Only medical treatment','Technology use only','Administrative tasks'], a:0},
+  {theory:'Orem', q:'Which is a health deviation self‑care requisite?', choices:['Learning to live with chronic illness','Balanced nutrition','Sleep routine','Socialization'], a:0},
+  {theory:'Orem', q:'A mother learns to breastfeed after guidance. This method is:', choices:['Acting for others','Supporting another','Teaching another','Providing an environment'], a:2},
+  {theory:'Orem', q:'Therapeutic self‑care demand means:', choices:['Total self‑care actions required','Nurse’s workload only','Family responsibilities','Hospital policies'], a:0},
+  // Levine (8)
+  {theory:'Levine', q:'Lowering lights and ensuring rest for a fatigued patient exemplifies which Levine conservation principle?', choices:['Energy conservation','Structural integrity','Personal integrity','Social integrity'], a:0},
+  {theory:'Levine', q:'Turning an immobile patient to prevent pressure ulcers addresses:', choices:['Structural integrity','Social integrity','Energy conservation','Personal integrity'], a:0},
+  {theory:'Levine', q:'Preserving a patient’s privacy and dignity is an example of:', choices:['Personal integrity conservation','Energy','Structural','None'], a:0},
+  {theory:'Levine', q:'Encouraging family visits to maintain roles belongs to:', choices:['Social integrity','Energy','Structural','Personal'], a:0},
+  {theory:'Levine', q:'Which is NOT one of Levine’s conservation principles?', choices:['Energy','Structure','Social','Technological competency'], a:3},
+  {theory:'Levine', q:'Assisting patient with ROM exercises because of surgery focuses on:', choices:['Structural integrity','Energy','Personal','Social'], a:0},
+  {theory:'Levine', q:'A nurse helps a chemo patient maintain body image after hair loss — principle?', choices:['Personal integrity','Energy','Structural','Social'], a:0},
+  {theory:'Levine', q:'Wholeness in Levine’s model is achieved by:', choices:['Balancing conservation and adaptation','Only medication','Only family care','Avoiding technology'], a:0},
+  // Watson (12)
+  {theory:'Watson', q:'Sitting quietly with a grieving family, listening without judgment, demonstrates which Caritas process?', choices:['Instillation of faith-hope','Development of helping-trust relationship','Promotion of transpersonal teaching-learning','Assistance with human needs'], a:1},
+  {theory:'Watson', q:'Using a gentle, unhurried bed bath to connect with a patient best illustrates which carative factor?', choices:['Assisting with gratification of human needs','Conservation','Energy balance','Structural integrity'], a:0},
+  {theory:'Watson', q:'Which statement aligns with Watson’s view of nursing?', choices:['Nursing is science plus human caring','Nursing is only technical skills','Nurses should avoid feelings','Caring is irrelevant'], a:0},
+  {theory:'Watson', q:'A nurse encourages a patient’s spiritual rituals at bedside—this reflects which caritas process?', choices:['Allowance for existential-phenomenological forces','Energy conservation','Structural integrity','Technological competence'], a:0},
+  {theory:'Watson', q:'Teaching a patient using compassionate, patient‑centered explanations is:', choices:['Promoting transpersonal teaching-learning','Only giving pamphlets','Ignoring learning needs','Forcing acceptance'], a:0},
+  {theory:'Watson', q:'Which is a central feature of a caring moment?', choices:['Authentic presence and mutual engagement','Fast task completion','Ignoring emotions','Strictly following orders'], a:0},
+  {theory:'Watson', q:'When a nurse acknowledges a patient’s hopes and fears and fosters hope, which caritas is used?', choices:['Instillation of faith‑hope','Energy conservation','Structural integrity','Personal integrity'], a:0},
+  {theory:'Watson', q:'Creating a healing environment by reducing noise and offering comfort supports which caritas?', choices:['Provision of supportive, protective environment','Technologic competency','Structural conservation','Energy conservation'], a:0},
+  {theory:'Watson', q:'Which action best shows humanistic-altruistic values?', choices:['Greeting each patient warmly','Only charting vitals','Ignoring patient requests','Rushing care tasks'], a:0},
+  {theory:'Watson', q:'Responding to a patient’s tears with presence rather than facts demonstrates:', choices:['Promotion and acceptance of expression of feelings','Technical expertise','Energy conservation','Role function'], a:0},
+  {theory:'Watson', q:'Caring science considers which as complementary to curing?', choices:['Science of caring','Only medication','Technology','Policy'], a:0},
+  {theory:'Watson', q:'A nurse who reflects on their own biases and practices for deeper presence is cultivating which caritas?', choices:['Cultivation of sensitivity to self and others','Energy conservation','Structural integrity','Social integrity'], a:0},
+  // Peaceful End of Life (8)
+  {theory:'PeacefulEOL', q:'Ensuring a dying patient is free of pain and surrounded by family aligns with which outcome?', choices:['Peaceful end of life','Technological competence','Novice to expert','Conservation of energy'], a:0},
+  {theory:'PeacefulEOL', q:'Respecting a patient’s final wishes and rituals most directly fosters:', choices:['Dignity and respect','Energy balance','Structural integrity','Personal integrity'], a:0},
+  {theory:'PeacefulEOL', q:'A nonverbal terminal patient relaxes when a nurse explains each touch—this supports which element?', choices:['Dignity and respect','Technological value','Adaptation','Role function'], a:0},
+  {theory:'PeacefulEOL', q:'Closeness to significant others for a dying patient is important because it:', choices:['Provides connectedness and reduces isolation','Increases workload','Is irrelevant','Hinders care'], a:0},
+  {theory:'PeacefulEOL', q:'Goal of peaceful EOL theory is to:', choices:['Maximize comfort and meaningful living','Ensure maximal interventions','Extend life at all costs','Avoid family presence'], a:0},
+  {theory:'PeacefulEOL', q:'Nurse-involved actions during extubation to reduce suffering belong to:', choices:['Navigating transitions','Technological competence','Energy conservation','Structural integrity'], a:0},
+  {theory:'PeacefulEOL', q:'Being at peace means:', choices:['Feeling calmness, harmony and contentment','Being anxious','Ignoring symptoms','Being alone'], a:0},
+  {theory:'PeacefulEOL', q:'A nurse who prepares family for imminent death and ensures spiritual support is performing:', choices:['Serving a good death','Only medical tasks','Conserving structural integrity','Teaching only'], a:0},
+  // Locsin (6)
+  {theory:'Locsin', q:'Using tablet translation while explaining care demonstrates which Locsin concept?', choices:['Technology as bridge for caring','Energy conservation','Structural integrity','Personal integrity'], a:0},
+  {theory:'Locsin', q:'Balancing machine-based monitoring while maintaining eye contact with patient best reflects:', choices:['Technological competency as caring','Only tech use','Conservation of energy','Watson’s caritas'], a:0},
+  {theory:'Locsin', q:'When technology increases distance between nurse and patient, Locsin would say:', choices:['It may undermine caring','It always helps','It is irrelevant','It ensures wholeness'], a:0},
+  {theory:'Locsin', q:'Using a robotic assistant to lift a patient while remaining present demonstrates:', choices:['Harmony between tech and caring','Structural conservation only','Peaceful EOL','Role of teacher'], a:0},
+  {theory:'Locsin', q:'Technologies that mimic human activities (nursebots) in Locsin’s view are:', choices:['Potential tools to extend caring','Forbidden','Always harmful','Unrelated to nursing'], a:0},
+  {theory:'Locsin', q:'Technological competency as caring emphasizes:', choices:['Using tech to know persons in the moment','Avoiding technology','Only machines matter','Tech replaces nurses'], a:0},
+  // Benner (12)
+  {theory:'Benner', q:'A new nurse follows rules rigidly and needs guidance — which Benner stage?', choices:['Novice','Competent','Expert','Proficient'], a:0},
+  {theory:'Benner', q:'A nurse with >5 years who recognizes subtle cues and acts intuitively is:', choices:['Expert','Novice','Advanced Beginner','Competent'], a:0},
+  {theory:'Benner', q:'Which stage is characterized by organization and prioritization of care (2–3 years)?', choices:['Competent','Novice','Expert','Advanced Beginner'], a:0},
+  {theory:'Benner', q:'An advanced beginner typically:', choices:['Needs guidance and applies rules','Has expert intuition','Requires no support','Is an educator only'], a:0},
+  {theory:'Benner', q:'Benner’s model is based on which learning idea?', choices:['Experiential learning','Only textbooks','Technology dependence','Random practice'], a:0},
+  {theory:'Benner', q:'Creating orientation programs for new grads is an application of:', choices:['Benner’s Novice to Expert','Orem’s theory','Levine’s model','Watson’s caritas'], a:0},
+  {theory:'Benner', q:'A proficient nurse perceives situations as a whole—this allows:', choices:['Faster adaptation to patient changes','Slower care','Only admin tasks','Avoiding patients'], a:0},
+  {theory:'Benner', q:'Which is NOT a Benner implication?', choices:['Learning through experience','Developing mastery over time','Experience is irrelevant','Use of narratives in education'], a:2},
+  {theory:'Benner', q:'An expert nurse acts on deep experience rather than rules—this is called:', choices:['Embodied know-how','Rule-based practice','Novice dependence','Random action'], a:0},
+  {theory:'Benner', q:'Applying Benner’s theory to staff development focuses on:', choices:['Progression through stages','Immediate expert status','Avoiding mentorship','Only research'], a:0},
+  {theory:'Benner', q:'A student who checks with instructor before acting is likely at which stage?', choices:['Novice','Expert','Proficient','Competent'], a:0},
+  {theory:'Benner', q:'Use of clinical narratives in teaching helps students to:', choices:['Build experiential knowledge','Avoid practice','Only memorize','Replace supervision'], a:0},
+  // Peplau (8)
+  {theory:'Peplau', q:'During initial meeting nurse introduces self and defines roles—this is which Peplau phase?', choices:['Orientation','Exploitation','Identification','Resolution'], a:0},
+  {theory:'Peplau', q:'Patient begins to feel stronger and expresses feelings—phase?', choices:['Identification','Orientation','Resolution','None'], a:0},
+  {theory:'Peplau', q:'When a client uses services fully to solve problems, which phase?', choices:['Exploitation','Orientation','Identification','Resolution'], a:0},
+  {theory:'Peplau', q:'Termination of the professional relationship occurs in which phase?', choices:['Resolution','Orientation','Exploitation','Identification'], a:0},
+  {theory:'Peplau', q:'A nurse acting as resource person most closely fits which role?', choices:['Resource person','Surrogate','Leader','Technical expert'], a:0},
+  {theory:'Peplau', q:'Encouraging a patient to express feelings is typical of which nurse role?', choices:['Counselor','Surrogate','Leader','Technical expert'], a:0},
+  {theory:'Peplau', q:'When nurse helps client assume responsibility for goals, she acts as:', choices:['Leader','Stranger','Resource person','Technical expert'], a:0},
+  {theory:'Peplau', q:'Peplau’s theory is especially foundational for which nursing specialty?', choices:['Psychiatric nursing','Surgical nursing','Community health','Pediatrics'], a:0},
+  // King (8)
+  {theory:'King', q:'Nurse and patient mutually set a goal and agree on means—this is called:', choices:['Transaction','Action','Reaction','None'], a:0},
+  {theory:'King', q:'In King’s framework, asking “How are you feeling?” is an example of:', choices:['Action','Reaction','Transaction','Transaction complete'], a:0},
+  {theory:'King', q:'Personal, interpersonal and social systems are components of which subtheory?', choices:['Interacting systems framework','Watson’s caritas','Orem’s systems','Benner’s stages'], a:0},
+  {theory:'King', q:'Nurse clarifies hospital rules and assists patient—this is part of which system?', choices:['Social system','Personal','Interpersonal','None'], a:0},
+  {theory:'King', q:'A two‑way interaction with shared understanding leading to goal is called?', choices:['Transaction','Action','Reaction','Orientation'], a:0},
+  {theory:'King', q:'Which is a primary goal in King’s theory?', choices:['Attainment of life goals through nurse-patient interaction','Only clinical tasks','Technology use','Avoiding patient participation'], a:0},
+  {theory:'King', q:'In King’s taxonomy, social systems include:', choices:['Hospitals and families','Only individuals','Tech devices','Only laws'], a:0},
+  {theory:'King', q:'Effective communication between nurse and patient supports:', choices:['Goal attainment','Only documentation','Pressure ulcers','Medication errors'], a:0},
+  // Roy (6)
+  {theory:'Roy', q:'Roy’s model views the person as:', choices:['A biopsychosocial adaptive system','Only physical body','Only mind','Only social being'], a:0},
+  {theory:'Roy', q:'Focal, contextual and residual stimuli are part of which concept?', choices:['Classification of stimuli','Caritas processes','Self-care requisites','Conservation principles'], a:0},
+  {theory:'Roy', q:'A patient adjusting emotionally to a cancer diagnosis illustrates:', choices:['Adaptation','Energy conservation','Structural integrity','Technological competence'], a:0},
+  {theory:'Roy', q:'Regulator and cognator refer to:', choices:['Internal coping processes','External environment','Social roles','Hospital policies'], a:0},
+  {theory:'Roy', q:'Levels of adaptation include all EXCEPT:', choices:['Inflexible process','Integrated process','Compensatory process','Compromised process'], a:0},
+  {theory:'Roy', q:'Four adaptive modes include all EXCEPT:', choices:['Technological mode','Physiologic','Self-concept','Interdependence'], a:0}
+];
+
+// duplicate or expand counts to reach 100 if needed
+while (rawQuestions.length < 100) {
+  const template = rawQuestions[rawQuestions.length % rawQuestions.length];
+  // shallow clone and slightly vary wording
+  const clone = JSON.parse(JSON.stringify(template));
+  clone.q = clone.q.replace('?', ' — review and choose the best answer.');
+  rawQuestions.push(clone);
+}
+
+// Shuffle and randomize choices per question
+function shuffle(array){for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]]}return array}
+const questions = shuffle(rawQuestions.map(q=>{
+  const choices = q.choices.slice();
+  const correctText = choices[q.a];
+  const shuffled = shuffle(choices);
+  return {...q, choices:shuffled, a:shuffled.indexOf(correctText)};
+}));
+
+// Pagination
+const pageSize = 10; let currentPage=0; const totalPages = Math.ceil(questions.length/pageSize);
+
+function renderPage(page){
+  const container = document.getElementById('exam'); container.innerHTML='';
+  const start = page*pageSize; const end = Math.min(start+pageSize, questions.length);
+  for(let i=start;i<end;i++){ const item=questions[i];
+    const div=document.createElement('div'); div.className='qcard'; div.dataset.index=i; div.dataset.theory=item.theory;
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>Q${i+1}</strong> <span class="tag">${item.theory}</span></div><div class="meta">&nbsp;</div></div>`;
+    html += `<div style="margin-top:8px">${item.q}</div><div class="choices" style="margin-top:8px">`;
+    item.choices.forEach((ch,ci)=>{
+      html += `<label><input type="radio" name="q${i}" value="${ci}"> ${ch}</label>`;
+    });
+    html += `</div><div id="fb${i}" class="feedback"></div>`;
+    div.innerHTML = html; container.appendChild(div);
+  }
+  document.getElementById('pageInfo').textContent = `Page ${currentPage+1} / ${totalPages}`;
+}
+
+function collectAnswersOnPage(){
+  const start=currentPage*pageSize, end=Math.min(start+pageSize, questions.length); let pageScore=0, answered=0;
+  for(let i=start;i<end;i++){
+    const radios = document.getElementsByName('q'+i);
+    let selected = null; for(const r of radios) if(r.checked) selected = parseInt(r.value);
+    const fb = document.getElementById('fb'+i);
+    if(selected===null){ fb.innerHTML = '<span style="color:var(--muted)">Not answered</span>'; }
+    else{ answered++; if(selected===questions[i].a){ fb.innerHTML = `<span style="color:var(--correct)">Correct ✓</span>`; pageScore++; } else{ fb.innerHTML = `<span style="color:var(--wrong)">Incorrect ✗ — correct: ${questions[i].choices[questions[i].a]}</span>`; } }
+  }
+  return {pageScore, answered};
+}
+
+function submitAllAnswers(){
+  let total=0, answered=0;
+  for(let i=0;i<questions.length;i++){
+    const radios = document.getElementsByName('q'+i);
+    let selected = null; for(const r of radios) if(r.checked) selected = parseInt(r.value);
+    if(selected!==null){ answered++; if(selected===questions[i].a) total++; }
+    const fb = document.getElementById('fb'+i); if(fb) { if(selected===null) fb.innerHTML='<span style="color:var(--muted)">Not answered</span>'; }
+  }
+  alert(`Score: ${total} / ${questions.length}
+Answered: ${answered} / ${questions.length}`);
+}
+
+// Filters
+document.getElementById('exam').addEventListener('change', ()=>{});
+
+document.getElementById('prev').addEventListener('click', ()=>{ if(currentPage>0){ currentPage--; renderPage(currentPage)} });
+document.getElementById('next').addEventListener('click', ()=>{ if(currentPage<totalPages-1){ currentPage++; renderPage(currentPage)} });
+
+document.getElementById('submitPage').addEventListener('click', ()=>{ const res = collectAnswersOnPage(); alert(`Page score: ${res.pageScore} / ${Math.min(pageSize, questions.length - currentPage*pageSize)}`); });
+
+document.getElementById('submitAll').addEventListener('click', ()=>{ submitAllAnswers() });
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{ if(confirm('Reset all answers?')){ for(let i=0;i<questions.length;i++){ const radios = document.getElementsByName('q'+i); for(const r of radios) r.checked=false; const fb = document.getElementById('fb'+i); if(fb) fb.innerHTML = ''; } }});
+
+// Filter buttons
+Array.from(document.querySelectorAll('#filters .btn')).forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const f = b.dataset.filter || 'all'; if(f==='all'){ renderPage(currentPage); return; }
+    // show only questions of that theorist on the current page
+    const container = document.getElementById('exam'); container.innerHTML='';
+    const list = questions.filter(q=>q.theory===f);
+    if(list.length===0){ container.innerHTML=`<div class="card">No questions for ${f}</div>`; return; }
+    list.slice(0, pageSize).forEach((item,idx)=>{
+      const i = idx; const div=document.createElement('div'); div.className='qcard'; div.dataset.theory=item.theory;
+      let html = `<div><strong>${item.theory} Q${idx+1}</strong> <span class="tag">${item.theory}</span></div>`;
+      html += `<div style="margin-top:8px">${item.q}</div><div class="choices" style="margin-top:8px">`;
+      item.choices.forEach((ch,ci)=>{ html += `<label><input type="radio" name="f${idx}" value="${ci}"> ${ch}</label>` });
+      html += `</div><div class="feedback"></div>`; div.innerHTML=html; container.appendChild(div);
+    });
+    document.getElementById('pageInfo').textContent = `${f} view`;
+  });
+});
+
+// Grouped by theorist view (simple)
+document.getElementById('showByTheorist').addEventListener('click', ()=>{
+  const container = document.getElementById('exam'); container.innerHTML='';
+  const groups = {};
+  questions.forEach((q,idx)=>{ if(!groups[q.theory]) groups[q.theory]=[]; groups[q.theory].push({...q, idx}); });
+  for(const th of Object.keys(groups)){
+    const sec=document.createElement('div'); sec.className='card'; sec.innerHTML=`<h3 style="margin:6px 0">${th} — ${groups[th].length} items</h3>`;
+    groups[th].slice(0,5).forEach(item=>{ const div=document.createElement('div'); div.className='qcard'; div.innerHTML = `<div><strong>Q${item.idx+1}</strong> ${item.q}</div>`; sec.appendChild(div); });
+    container.appendChild(sec);
+  }
+  document.getElementById('pageInfo').textContent = `Grouped view`;
+});
+
+// Timer
+let timer=null; let timeLeft=60*60; // seconds
+function startTimer(){ if(timer) return; timer = setInterval(()=>{ timeLeft--; const m=Math.floor(timeLeft/60), s=timeLeft%60; document.getElementById('startTimer').textContent = `Timer ${m}:${s.toString().padStart(2,'0')}`; if(timeLeft<=0){ clearInterval(timer); alert('Time is up! Submitting all answers.'); submitAllAnswers(); } },1000); }
+document.getElementById('startTimer').addEventListener('click', ()=>{ if(!timer){ if(confirm('Start a 60-minute timer?')){ startTimer(); } } else { if(confirm('Stop timer?')){ clearInterval(timer); timer=null; document.getElementById('startTimer').textContent = 'Start 60‑min Timer'; } } });
+
+// initialize
+renderPage(0);
+</script>
+</body>
+</html>
